@@ -6,12 +6,15 @@ claims. Matching rules:
 
 - Each headline belongs to one offseason: published between Sep 1 of year Y and
   Feb 1 of Y+1 → year Y. It's matched only against that year's player population.
+  Headlines from Feb–Aug (Google sometimes ignores the date window) aren't linked.
 - A player matches on their handle or any alias (from Leaguepedia redirects, so
   renamed players still match). Matching is case-sensitive, on word boundaries,
   4+ characters.
 - Handles that are also English words ("Faker", "Clear", "Career") are flagged
   `common_word`, so we can measure whether those matches are less precise.
 - A name used by two players in the same year is ambiguous: skipped, and counted.
+- A name that only appears inside a team name is skipped: the handle "Life" in
+  "Hanwha Life Esports" (found by hand-labeling, Lesson 02 exercise 1).
 - Leaguepedia rumor rows (`rumor_claims`) name their player exactly, so they're
   linked directly (`structured`), not by text matching.
 - Hangul handles (from `config/ko_handles.csv`, see ko_handles.py) are matched
@@ -43,10 +46,20 @@ def english_words() -> frozenset[str]:
     return frozenset(w.strip().lower() for w in DICTIONARY.read_text().splitlines())
 
 
-def offseason_year(published_at: str) -> int:
-    """'2025-11-16T…' → 2025; '2026-01-20T…' → 2025 (still the 2025 offseason)."""
+def offseason_year(published_at: str) -> int | None:
+    """'2025-11-16T…' → 2025; '2026-01-20T…' → 2025 (still the 2025 offseason).
+
+    Feb–Aug → None: that's the season, not an offseason (Sep 1 → Feb 1)."""
     year, month = int(published_at[:4]), int(published_at[5:7])
+    if 2 <= month <= 8:
+        return None
     return year - 1 if month < 9 else year
+
+
+def _inside(span: tuple[int, int], spans: list[tuple[int, int]]) -> bool:
+    """Is `span` strictly inside one of `spans` (a longer match covering it)?"""
+    a, b = span
+    return any(s <= a and b <= e and e - s > b - a for s, e in spans)
 
 
 def word_pattern(name: str) -> re.Pattern:
@@ -104,6 +117,9 @@ def link(
     items = rumors.execute("SELECT id, title, published_at FROM rumor_items").fetchall()
     for item in items:
         year = offseason_year(item["published_at"])
+        if year is None:
+            stats["items_outside_offseason"] += 1
+            continue
         names = names_by_year.get(year)
         if not names:
             stats["items_outside_known_years"] += 1
@@ -114,9 +130,18 @@ def link(
             continue
         title = item["title"]
         matched_any = False
+        team_spans = [
+            m.span()
+            for display in teams_by_year[year]
+            for m in patterns.setdefault(display, word_pattern(display)).finditer(title)
+        ]
         for name, players in names.items():
             pattern = patterns.setdefault(name, word_pattern(name))
-            if not pattern.search(title):
+            spans = [m.span() for m in pattern.finditer(title)]
+            if not spans:
+                continue
+            if all(_inside(sp, team_spans) for sp in spans):
+                stats["inside_team_name_skipped"] += 1
                 continue
             if len(players) > 1:
                 stats["ambiguous_name_skipped"] += 1

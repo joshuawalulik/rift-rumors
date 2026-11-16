@@ -59,6 +59,45 @@ def test_offseason_year():
     assert link.offseason_year("2025-11-16T00:00:00+00:00") == 2025
     assert link.offseason_year("2026-01-20T00:00:00+00:00") == 2025
     assert link.offseason_year("2026-09-02T00:00:00+00:00") == 2026
+    assert link.offseason_year("2026-04-28T00:00:00+00:00") is None  # mid-season
+
+
+def test_name_inside_a_team_name_is_not_a_player_mention(tmp_path, gt):
+    # Exercise 1 found the handle "Life" matching inside "Hanwha Life Esports".
+    gt.execute("INSERT INTO players (player, handle) VALUES ('Life', 'Life')")
+    gt.execute(
+        "INSERT INTO offseason_outcomes (year, league, player, role, team_before, season_end,"
+        " cutoff, outcome, outcome_feb1) VALUES (2026, 'LCK', 'Life', 'Support',"
+        " 'Hanwha Life Esports', '2026-09-13', '2027-01-17', 'pending', 'pending')"
+    )
+    gt.commit()
+    rumors = store.connect(tmp_path / "r.db")
+    for title in ("Kanavi joins Hanwha Life Esports", "Life re-signs with Hanwha Life Esports"):
+        store.upsert_items(
+            rumors,
+            [gnews.NewsItem(gnews.item_id("O", title), "O", title, None,
+                            "2026-11-01T00:00:00+00:00")],  # fmt: skip
+            source="gnews", query="q", fetched_at="T",
+        )  # fmt: skip
+    stats = link.link(rumors, gt)
+    life = rumors.execute(
+        "SELECT i.title FROM rumor_mentions m JOIN rumor_items i ON i.id = m.item_id"
+        " WHERE m.player = 'Life'"
+    ).fetchall()
+    assert [r[0] for r in life] == ["Life re-signs with Hanwha Life Esports"]
+    assert stats["inside_team_name_skipped"] == 1
+
+
+def test_midseason_items_are_not_linked(tmp_path, gt):
+    rumors = store.connect(tmp_path / "r.db")
+    title = "Zyrex benched by Team Aurora"
+    store.upsert_items(
+        rumors,
+        [gnews.NewsItem(gnews.item_id("O", title), "O", title, None, "2026-04-28T00:00:00+00:00")],
+        source="gnews", query="q", fetched_at="T",
+    )  # fmt: skip
+    assert link.link(rumors, gt)["items_outside_offseason"] == 1
+    assert rumors.execute("SELECT COUNT(*) FROM rumor_mentions").fetchone()[0] == 0
 
 
 # --- append-only store --------------------------------------------------------

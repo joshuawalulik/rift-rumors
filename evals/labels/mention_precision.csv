@@ -1,0 +1,31 @@
+row,match_kind,handle,team,matched,is_about_player,is_roster_news,notes,year,published,outlet,item_id
+1,player_ko,Zeus,T1,제우스,y,y,includes a few different names as well,2024,2024-11-19,한국경제,f96f43c17d575842
+2,player,Oscarinin,Fnatic,Oscarinin,y,y,,2025,2025-12-31,Esports News UK,bff194ff3ba83ede
+3,player_common_word,Faker,T1,Faker,y,n,,2023,2023-10-20,Dexerto,fda9e6e76f7d1ec7
+4,player,Diable,BNK FEARX,Diable,y,n,"benched, still on roster: not roster news (and mid-season: April 2026)",2025,2026-04-28,Sheep Esports,d1297937fc9f88be
+5,player_common_word,Peanut,Hanwha Life Esports,Peanut,y,n,,2025,2025-09-20,Inven Global,fc0c046e777ddf20
+6,player,Pollu,OKSavingsBank BRION,Pollu,y,y,,2025,2025-11-19,EGamersWorld,272f9ee17d7e1525
+7,player,Doublelift,100 Thieves,Doublelift,y,y,,2023,2023-12-04,ONE Esports,3467320a82efa59d
+8,player_ko,Morgan,OKSavingsBank BRION,모건,y,y,,2024,2024-11-18,인벤,066c5d9b9ef05293
+9,player_common_word,Faker,T1,Faker,y,n,title is about keria but mentions faker,2024,2024-11-14,ONE Esports,f5793f15e3050b49
+10,player,Massu,FlyQuest,Massu,y,n,,2024,2024-10-06,Esports News UK,dc615d8361caeae1
+11,player_common_word,Sponge,DRX,Sponge,y,y,,2025,2025-11-19,Sheep Esports,b79a0a4309d9a85c
+12,player,Flakked,Team Heretics,Flakked,y,y,,2025,2025-12-08,Sheep Esports,e8cbaeeb1792d027
+13,player_common_word,Delight,Gen.G,Delight,y,y,,2023,2023-11-22,스포르티보 미디어,f3596f24a457af2d
+14,player_ko,Viper,Hanwha Life Esports,바이퍼,y,y,,2025,2025-11-19,인벤,2c2a7a04a8460100
+15,player,Perkz,Team Vitality,Perkz,y,y,,2023,2023-10-27,Dexerto,7ff594a0a3bf515e
+16,player_ko,Zeus,Hanwha Life Esports,제우스,y,y,,2025,2025-11-20,스포탈코리아,1abf638e352f537c
+17,player,Gumayusi,T1,Gumayusi,y,y,,2025,2025-11-17,Esports Insider,bf14d930d291404e
+18,player_common_word,Faker,T1,Faker,y,n,,2023,2023-09-29,Dexerto,969a24ba65e6440b
+19,player_ko,Zeus,T1,제우스,y,n,,2024,2025-01-14,데일리e스포츠,00760aaad4eaad0f
+20,player_ko,Canyon,Gen.G,캐니언,y,y,,2025,2025-12-10,쿠키뉴스,aa273599cf12ae77
+21,player_common_word,Faker,T1,Faker,y,n,,2023,2023-10-08,ONE Esports,b28f469c568bc2ca
+22,player,Flakked,Team Heretics,Flakked,y,y,,2025,2025-12-08,Esports News UK,e2a3e84d306c64f5
+23,player_common_word,Life,DN Freecs,Life,n,n,,2025,2025-11-23,Sheep Esports,ad3741a08f462272
+24,player,Keria,T1,Keria,y,n,,2023,2023-12-14,ONE Esports,5d4b13d4e6f9b311
+25,player_common_word,Peter,KT Rolster,Peter,y,y,,2025,2025-11-18,Esports Insider,84032cf244839571
+26,player_ko,Deft,Dplus Kia,데프트,y,y,,2023,2023-11-25,쿠키뉴스,270a37f72292e6cc
+27,player_common_word,Life,DN Freecs,Life,n,n,,2025,2025-09-20,Inven Global,fc0c046e777ddf20
+28,player_ko,Doran,Gen.G,도란,y,y,,2023,2023-12-25,엑스포츠뉴스,5f4ee7e596ea31bb
+29,player_ko,Zeus,Hanwha Life Esports,제우스,y,n,,2025,2025-12-16,Inven,ad422cd67d3801bc
+30,player_ko,Chovy,Gen.G,쵸비,y,y,,2024,2024-11-22,스포츠경향,73eb107ee279afc8
