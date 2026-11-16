@@ -176,3 +176,94 @@ def support(rumors: sqlite3.Connection, gt: sqlite3.Connection, mapping: dict[st
         with_team = sum(1 for t in hits if any(name in t for name in teams[player]))
         out[hangul] = (len(hits), with_team)
     return out
+
+
+# --- human review (Lesson 02, exercise 2) ---------------------------------------
+
+_INITIALS = "g kk n d tt r m b pp s ss - j jj ch k t p h".split()
+_VOWELS = "a ae ya yae eo e yeo ye o wa wae oe yo u wo we wi yu eu ui i".split()
+_FINALS = [""] + "k k k n n n t l k m l l l p l m p p t t ng t t k t p t".split()
+
+
+def romanize(hangul: str) -> str:
+    """Syllable-by-syllable Revised Romanization, without sound-change rules: a sound
+    guide for reviewers who don't read Hangul. '제우스' → 'je-u-seu'."""
+    out = []
+    for ch in hangul:
+        code = ord(ch) - 0xAC00
+        if not 0 <= code < 11172:
+            out.append(ch)
+            continue
+        initial = _INITIALS[code // 588].replace("-", "")
+        out.append(initial + _VOWELS[code % 588 // 28] + _FINALS[code % 28])
+    return "-".join(out)
+
+
+def review(
+    path: Path,
+    rumors: sqlite3.Connection,
+    gt: sqlite3.Connection,
+    ask=input,
+) -> int:
+    """Ask about every row whose `verified` is blank, saving after each answer.
+
+    Rows with no headline support come first: nothing but the LLM vouches for them.
+    Rows already reviewed are never asked again or changed. Returns rows reviewed.
+    """
+    import urllib.parse
+
+    rows = load(path)
+    sup = support(rumors, gt, {r["hangul"]: r["player"] for r in rows})
+    pop = population(gt)
+    titles = [t for (t,) in rumors.execute("SELECT title FROM rumor_items WHERE source='gnews_ko'")]
+    todo = [r for r in rows if not r.get("verified", "").strip()]
+    todo.sort(
+        key=lambda r: (sup[r["hangul"]][0] > 0, sup[r["hangul"]][1] / max(1, sup[r["hangul"]][0]))
+    )
+    done = 0
+    for i, r in enumerate(todo, 1):
+        hits, with_team = sup[r["hangul"]]
+        teams = ", ".join(sorted(pop.get(r["handle"], {}).get("teams", ())))
+        print(f"\n── {i}/{len(todo)} " + "─" * 50)
+        print(f"  {r['hangul']}  sounds like: {romanize(r['hangul'])}")
+        print(f"  proposed for: {r['handle']}  ({teams})")
+        print(
+            f"  word alone:   https://translate.google.com/?sl=ko&tl=en&text={urllib.parse.quote(r['hangul'])}"
+        )
+        if hits:
+            print(f"  in {hits} headlines, {with_team} next to the player's team, e.g.:")
+            quoted = re.compile(rf"[{QUOTES}]{re.escape(r['hangul'])}[{QUOTES}]")
+            for t in [t for t in titles if quoted.search(t)][:2]:
+                print(f"    · {t[:90]}")
+        else:
+            print("  in no headline: only the LLM vouches for it")
+        while True:
+            a = ask(
+                f"  Is '{r['hangul']}' how Korean media write {r['handle']}? [y/n, s skip, q quit] "
+            )
+            a = a.strip().lower()
+            if a in ("y", "yes", "n", "no", "s", "q"):
+                break
+            print("  please answer y, n, s or q")
+        if a == "q":
+            break
+        if a == "s":
+            continue
+        r["verified"] = "yes" if a.startswith("y") else "no"
+        _write(path, rows)
+        done += 1
+    left = sum(1 for r in rows if not r.get("verified", "").strip())
+    print(f"\nSaved. {left} rows still unreviewed." if left else "\nAll rows reviewed.")
+    return done
+
+
+def _write(path: Path, rows: list[dict]) -> None:
+    """Rewrite the file in its current order, via a temp file (reviews are human work)."""
+    import os
+
+    tmp = path.with_suffix(".tmp")
+    with tmp.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerows({k: r.get(k, "") for k in FIELDS} for r in rows)
+    os.replace(tmp, path)

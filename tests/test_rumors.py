@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from rift_rumors.data import db
-from rift_rumors.rumors import collect, gnews, link, store
+from rift_rumors.rumors import collect, gnews, ko_handles, link, store
 from rift_rumors.rumors.fetch import CachedFetcher
 from rift_rumors.rumors.plan import display_names, offseason_windows, plan_searches
 
@@ -416,3 +416,37 @@ def test_hangul_handles_link_as_player_ko(tmp_path, gt):
         "SELECT player, team FROM rumor_mentions WHERE match_kind='player_ko'"
     ).fetchone()
     assert tuple(row) == ("Zyrex", "Team Aurora")
+
+
+def test_romanize_is_a_sound_guide():
+    assert ko_handles.romanize("제우스") == "je-u-seu"
+    assert ko_handles.romanize("덕담") == "deok-dam"
+    assert ko_handles.romanize("쿼드") == "kwo-deu"
+    assert ko_handles.romanize("T1이") == "T-1-i"
+
+
+def test_review_asks_only_unreviewed_rows_and_saves_each(tmp_path, gt):
+    path = tmp_path / "ko.csv"
+    ko_handles.merge_and_write(
+        path,
+        [{"hangul": "자이렉스", "player": "Zyrex", "handle": "Zyrex"},
+         {"hangul": "클리어", "player": "Clear (Song)", "handle": "Clear"}],
+        "model",
+    )  # fmt: skip
+    rows = ko_handles.load(path)
+    rows[1]["verified"] = "no"  # already reviewed: must not be asked or changed
+    ko_handles._write(path, rows)
+    reviewed = {r["hangul"]: r["verified"] for r in rows}
+    rumors = store.connect(tmp_path / "r.db")
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return "maybe" if len(asked) == 1 else "y"
+
+    assert ko_handles.review(path, rumors, gt, ask=ask) == 1
+    after = {r["hangul"]: r["verified"] for r in ko_handles.load(path)}
+    unreviewed = next(h for h, v in reviewed.items() if not v)
+    already = next(h for h, v in reviewed.items() if v)
+    assert after == {unreviewed: "yes", already: "no"}
+    assert len(asked) == 2 and all(already not in a for a in asked)

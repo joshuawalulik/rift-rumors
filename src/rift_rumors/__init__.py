@@ -45,6 +45,9 @@ def main() -> None:
     ko = rsub.add_parser("ko-handles", help="draft/check the Hangul handle map")
     ko.add_argument("--model", default="claude-opus-5-5")
     ko.add_argument("--check", action="store_true", help="only report support, no LLM call")
+    ko.add_argument(
+        "--review", action="store_true", help="fill in `verified` one row at a time (no LLM call)"
+    )
     rsub.add_parser("link", help="match headlines to players and teams")
     rsub.add_parser("stats", help="items per offseason and top outlets")
     cov = rsub.add_parser("coverage", help="do rumors before today's date cover the moves?")
@@ -272,7 +275,12 @@ def _ko_handles(args, rumors, gt) -> None:
     from rift_rumors.rumors import ko_handles as ko
 
     path = config.KO_HANDLES_CSV
-    if not args.check:
+    if args.review:
+        try:
+            ko.review(path, rumors, gt)
+        except (KeyboardInterrupt, EOFError):
+            print("\nStopped. Every answer so far is saved.")
+    elif not args.check:
         candidates = ko.harvest(rumors)
         pop = ko.population(gt)
         print(f"{len(candidates)} quoted Hangul words, {len(pop)} handles; asking {args.model}...")
