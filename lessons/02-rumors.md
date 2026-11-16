@@ -185,6 +185,10 @@ The labeling rule, in the labeler's words: *"doesn't count if mentioned in passi
 
 **Public repo:** Korean headlines often print the legal name next to the handle ("'캐니언' 김건부"). So the file being labeled, with headlines, lives in `data/labels/` and is never committed. Git gets [evals/labels/](../evals/labels/mention_precision.csv), which holds keys, handles and labels without headlines. Headlines join back from `rumors.db` by `item_id`. Scoring works on either file.
 
+### Exercise 2: review the Hangul map (skipped)
+
+Skipped by choice on 2026-11-16. All 90 rows of [config/ko_handles.csv](../config/ko_handles.csv) stay unreviewed, so all are active. `rumors ko-handles --review` (one row at a time, with a syllable-by-syllable romanization like 제우스 → "je-u-seu") is there to come back to. The risk of leaving it: the 26 rows that match no headline yet would create false mentions in *live* 2026 headlines if they're wrong.
+
 ## 10. Interview talking points
 
 - "I measured coverage and signal *before* building the NLP. That's how I learned the best X-rumor source was a structured wiki, and that Korean headlines were mostly noise without claim extraction."
