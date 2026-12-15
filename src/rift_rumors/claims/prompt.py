@@ -33,7 +33,9 @@ extension, release, free agency or retirement, and interviews about a move made 
 this offseason. No for: match results, awards, stats, interviews about play, \
 benching or substitutions within a team, looks back at a previous offseason, and \
 headlines where this player is only mentioned in passing (e.g. a teammate's \
-re-signing).
+re-signing). An interview or feature counts only if the headline itself \
+is about a move or contract ("opens up about his extension"); a new-season interview \
+whose headline names no move or contract ("excited to play with new teammates") is no.
 
 direction (only if roster_news, else not_applicable), relative to the season-end team:
 - leaving: joining another team, released, free agent, retiring, contract ending \
