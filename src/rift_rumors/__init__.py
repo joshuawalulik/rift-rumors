@@ -72,8 +72,14 @@ def main() -> None:
     add.add_argument("--published", help="UTC ISO time it was posted (default: now)")
     add.add_argument("--note")
 
+    from rift_rumors.claims import cli as claims_cli
+
+    claims_cli.add_parser(sub)
+
     args = parser.parse_args()
-    if args.command == "rumors":
+    if args.command == "claims":
+        claims_cli.handle(args)
+    elif args.command == "rumors":
         _rumors(args)
     elif args.command in ("backtest", "freeze"):
         import sqlite3

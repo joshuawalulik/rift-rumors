@@ -10,11 +10,13 @@ which provider is behind a name. They pass a model string and get the same
 
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 
 import anthropic
 import ollama
+from pydantic import BaseModel, ValidationError
 
 from rift_rumors.llm.pricing import cost_usd
 
@@ -72,6 +74,42 @@ def complete(
     return _complete_claude(prompt, model, system, max_tokens, effort)
 
 
+def complete_structured[T: BaseModel](
+    prompt: str,
+    *,
+    model: str,
+    schema: type[T],
+    system: str | None = None,
+    max_tokens: int = 4096,
+    effort: str = "low",
+    cache_system: bool = False,
+) -> tuple[T | None, LLMResult]:
+    """Like `complete()`, but the reply must be JSON matching `schema` (a Pydantic model).
+
+    - Claude: *structured outputs* (`output_config.format`). The API constrains
+      generation to the JSON schema, so the reply always parses, unless the model
+      refused or ran out of tokens.
+    - Ollama: the same schema goes in Ollama's `format` option. Small local models
+      can still produce JSON that's valid but wrong-shaped, so we validate either way.
+
+    Returns (parsed object, or None if the reply didn't validate; the raw result).
+    `cache_system`: mark the system prompt for prompt caching, for many calls
+    that share it. It only caches once the prefix passes the model's minimum (512
+    tokens on current models).
+    """
+    json_schema = schema.model_json_schema()
+    if model.startswith(OLLAMA_PREFIX):
+        result = _complete_ollama(prompt, model, system, max_tokens, json_schema)
+    else:
+        result = _complete_claude(
+            prompt, model, system, max_tokens, effort, json_schema, cache_system
+        )
+    try:
+        return schema.model_validate_json(result.text), result
+    except (ValidationError, json.JSONDecodeError, ValueError):
+        return None, result
+
+
 # --- Claude --------------------------------------------------------------------
 
 _claude_client: anthropic.Anthropic | None = None
@@ -89,16 +127,31 @@ def _get_claude_client() -> anthropic.Anthropic:
 
 
 def _complete_claude(
-    prompt: str, model: str, system: str | None, max_tokens: int, effort: str
+    prompt: str,
+    model: str,
+    system: str | None,
+    max_tokens: int,
+    effort: str,
+    json_schema: dict | None = None,
+    cache_system: bool = False,
 ) -> LLMResult:
     client = _get_claude_client()
+    output_config: dict = {"effort": effort}
+    if json_schema is not None:
+        output_config["format"] = {"type": "json_schema", "schema": json_schema}
     request: dict = {
         "model": model,
         "max_tokens": max_tokens,
         "messages": [{"role": "user", "content": prompt}],
-        "output_config": {"effort": effort},
+        "output_config": output_config,
     }
-    if system:
+    if system and cache_system:
+        # A cache breakpoint on the system prompt: later calls with the same system
+        # text read it from cache (~0.1x input price) instead of paying full price.
+        request["system"] = [
+            {"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}
+        ]
+    elif system:
         request["system"] = system
 
     start = time.perf_counter()
@@ -157,14 +210,21 @@ def _complete_claude(
 # --- Ollama (local) ------------------------------------------------------------
 
 
-def _complete_ollama(prompt: str, model: str, system: str | None, max_tokens: int) -> LLMResult:
+def _complete_ollama(
+    prompt: str, model: str, system: str | None, max_tokens: int, json_schema: dict | None = None
+) -> LLMResult:
     name = model.removeprefix(OLLAMA_PREFIX)
     messages = [{"role": "system", "content": system}] if system else []
     messages.append({"role": "user", "content": prompt})
 
     start = time.perf_counter()
     try:
-        response = ollama.chat(model=name, messages=messages, options={"num_predict": max_tokens})
+        response = ollama.chat(
+            model=name,
+            messages=messages,
+            options={"num_predict": max_tokens},
+            format=json_schema,  # None = free text; a schema = constrained JSON
+        )
     except ollama.ResponseError as e:
         if e.status_code == 404:
             raise LLMError(f"Local model {name!r} isn't downloaded. Run: ollama pull {name}") from e
