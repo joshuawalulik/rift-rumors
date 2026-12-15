@@ -100,3 +100,11 @@ def test_label_flow_asks_direction_only_for_roster_news(tmp_path):
     a, b = cl.load(path)
     assert (a["direction"], a["certainty"]) == ("leaving", "reported")
     assert (b["about_player"], b["roster_news"], b["direction"]) == ("n", "n", "")
+
+
+def test_labeler_prints_translation_for_korean_rows(tmp_path, capsys):
+    path = tmp_path / "l.csv"
+    cl.write_sample(path, [_row("k", lang="ko", title="'제우스' 이적")])
+    answers = iter(["q"])
+    cl.label(path, ask=lambda prompt: next(answers), translations={"k": "'Zeus' transfer"})
+    assert "EN: 'Zeus' transfer" in capsys.readouterr().out

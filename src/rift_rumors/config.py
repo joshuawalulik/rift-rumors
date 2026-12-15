@@ -23,6 +23,7 @@ MENTION_LABELS_PUBLIC = REPO_ROOT / "evals" / "labels" / "mention_precision.csv"
 CLAIM_LABELS_CSV = DATA_DIR / "labels" / "claims_eval.csv"
 CLAIM_LABELS_PUBLIC = REPO_ROOT / "evals" / "labels" / "claims_eval.csv"
 CLAIMS_DB = DATA_DIR / "claims.db"
+TITLE_TRANSLATIONS = DATA_DIR / "labels" / "title_translations.json"  # local only
 
 # The models Lesson 00 compares. Override with a comma-separated RIFT_MODELS in .env.
 DEFAULT_MODELS = [

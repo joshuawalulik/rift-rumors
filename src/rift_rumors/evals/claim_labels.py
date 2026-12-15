@@ -144,10 +144,12 @@ def label(
     ask: Callable[[str], str] = input,
     split: str | None = None,
     start_row: int | None = None,
+    translations: dict[str, str] | None = None,
 ) -> int:
     """Label rows one at a time, saving after each. Resumes where you left off.
 
     q quits, s skips. Answer before looking at any model's output for that row.
+    `translations` ({item_id: English}) are printed under Korean headlines.
     """
     rows = load(path)
     todo = [r for r in rows if (split is None or r["split"] == split)]
@@ -163,6 +165,8 @@ def label(
         print(f"  {r['title']}")
         print(f"  {r['outlet']}, {r['published']}")
         if r["lang"] == "ko":
+            if (translations or {}).get(r["item_id"]):
+                print(f"  EN: {translations[r['item_id']]}  (machine translation, literal)")
             q = urllib.parse.quote(r["title"])
             print(f"  translate: https://translate.google.com/?sl=ko&tl=en&text={q}")
         print(f'\n  matched "{r["matched"]}" → {r["handle"]} ({r["team"]}, {r["year"]} offseason)')

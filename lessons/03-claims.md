@@ -60,7 +60,7 @@ cd .worktrees/lesson03   # Lesson 03's working copy
 uv run rift-rumors claims label --split dev    # then: --split test
 ```
 
-Each row asks up to four questions. Korean rows print a Google Translate link. Answer **before** looking at any model's output for that row: seeing an answer first anchors you to it. `?` marks a row you genuinely can't decide (left out of that question's score), `s` skips, `q` quits. Progress saves after every row.
+Each row asks up to four questions. Korean rows print a literal English translation (from `claims translate`) and a Google Translate link. Answer **before** looking at any model's output for that row: seeing an answer first anchors you to it. `?` marks a row you genuinely can't decide (left out of that question's score), `s` skips, `q` quits. Progress saves after every row.
 
 | Question | Rule of thumb |
 |---|---|
@@ -68,6 +68,8 @@ Each row asks up to four questions. Korean rows print a Google Translate link. A
 | 2. Their team next season? | Moves, re-signings, releases, FA, retirement, interviews about a move this offseason: yes. Matches, awards, benching, old offseasons: no |
 | 3. Leaving / staying / unclear | Relative to the team shown. Re-sign or extension = staying |
 | 4. Official / reported / speculative | `[오피셜]`, "announces", a completed "X joins Y" = official. "Sources:", "set to", `[단독]` = reported. "Interest", "talks", "linked", "could" = speculative |
+
+**A caveat about the translations.** They come from Claude Sonnet 5.5, the same model family being graded. A translation that interprets a headline would quietly pull your labels toward Claude's reading, and Claude would then score better than it should. Two things limit this: the translation prompt asks for literal output that keeps every hedge and marker (`?`, 유력 "likely", `[오피셜]` "[Official]"), and the Korean original stays on screen. An independent translator, such as Google's Cloud Translation API, would remove the risk entirely; for 60 headlines it wasn't worth setting up another account.
 
 ## 6. What gets compared
 

@@ -22,6 +22,7 @@ def add_parser(sub) -> None:
     s = csub.add_parser("sample", help="draw the eval set")
     s.add_argument("--per-lang", type=int, default=60)
     s.add_argument("--dev-per-lang", type=int, default=15)
+    csub.add_parser("translate", help="translate Korean headlines for the labeler")
     lab = csub.add_parser("label", help="label the eval set one row at a time")
     lab.add_argument("--split", choices=["dev", "test"])
     lab.add_argument("--row", type=int, help="start at this row, relabeling from there")
@@ -60,8 +61,21 @@ def handle(args: argparse.Namespace) -> None:
     if not path.exists():
         raise SystemExit(f"No eval set at {path}. Run: uv run rift-rumors claims sample")
     rows = cl.load(path)
-    if args.action == "label":
-        cl.label(path, split=args.split, start_row=args.row)
+    if args.action == "translate":
+        from rift_rumors.claims import translate
+        from rift_rumors.llm.ledger import Ledger
+
+        ledger = Ledger(config.LEDGER_PATH)
+        n = translate.translate_titles(
+            rows, config.TITLE_TRANSLATIONS,
+            on_result=lambda result: ledger.record("claims-translate", result),
+        )  # fmt: skip
+        print(f"Translated {n} headlines into {config.TITLE_TRANSLATIONS}")
+    elif args.action == "label":
+        from rift_rumors.claims import translate
+
+        cl.label(path, split=args.split, start_row=args.row,
+                 translations=translate.load(config.TITLE_TRANSLATIONS))  # fmt: skip
         print(f"Public copy updated: {cl.export_public(path, config.CLAIM_LABELS_PUBLIC)} rows")
     elif args.action == "export":
         print(f"Wrote {cl.export_public(path, config.CLAIM_LABELS_PUBLIC)} rows")
