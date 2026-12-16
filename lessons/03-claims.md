@@ -137,7 +137,8 @@ Leaving precision and recall are after review. By language (after review): Opus 
 
 - 90 rows give wide intervals: the three Claude models are not separable at 95% on most metrics.
 - One labeler (you). A second labeler on a subset would measure how much people disagree on these questions, which caps how well any model can score.
-- The labels were made with Claude's literal translations on screen (§5).
+- The labels were made with Claude's literal translations on screen (§5). At least one was wrong: "Dplus Kia parts ways with coaching staff & Canna, Deft, Canyon" came back as "…parts ways with coaching staff, Kanavi?", dropping three players and inventing one. You caught it because the original stayed on screen. Machine translation as a labeling aid needs the source text beside it.
+- Two of your notes point at rules the prompt lacks: suspensions (row 117) and military service (row 90) both count as leaving in your labels.
 - The review step looked at model outputs. That's normal adjudication, but it can only move labels toward the models, so the "after review" numbers are an upper bound and the original ones a lower bound.
 
 ## 8. Exercises (after results)
