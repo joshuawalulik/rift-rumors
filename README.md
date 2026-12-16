@@ -13,6 +13,7 @@ against real roster announcements**.
 | 00 | [Setup, first LLM calls, cost tracking](lessons/00-setup.md) | Claude Opus/Sonnet/Haiku 5.5 + local Llama 3.2 3B behind one interface. All Claude models followed the format; the 3B model failed 4/4. Haiku: 100× cheaper than Opus. Total spend: $0.005 |
 | 01 | [Ground truth from Leaguepedia](lessons/01-ground-truth.md) | 559 player-seasons labeled stayed/moved/no_team. Only 46% stay; expiring contracts → 71% leave. Caught temporal leakage in the source's contract data; contracts match Riot's official GCD 99% |
 | 02 | [Rumor ingestion](lessons/02-rumors.md) | 5,984 rumors from Google News (EN + KO) and Leaguepedia, in an append-only store. LEC players with no rumor by Nov 11 left 8% of the time vs 55% with one; 85% of 2025 LEC leavers were rumored first. LCK headlines are mostly Worlds coverage: a mention isn't a rumor, which sets up Lesson 03 |
+| 03 | [Claim extraction](lessons/03-claims.md) | Structured outputs (Pydantic schema) turn each headline into a claim: roster news? leaving or staying? official, reported or speculative? Scored on 120 hand-labeled EN/KO pairs (dev/test). On test, the leaving signal goes from 46% precision (every mention) to 95–100% (Claude), with Opus 97% fully right and Haiku 87% at 1/35th the price |
 
 ## Quickstart
 

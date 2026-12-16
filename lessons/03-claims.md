@@ -3,7 +3,7 @@
 **Goal:** turn each linked headline into a structured claim (is it roster news about this player, are they leaving or staying, and how sure is the report?), then measure how well each model does that against labels you make by hand.
 **Ends with:** an eval set of 120 hand-labeled (headline, player) pairs, a scoreboard comparing Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and a local Llama 3.2 3B against two cheap baselines, and an answer to Lesson 02's open question: once headlines are *read* rather than just *matched*, does the LCK rumor signal point the right way?
 
-> Status: tooling done, eval set drawn. **Waiting on labels** (§5). Results (§7) fill in after.
+> Status: done. 120 rows labeled; every model run on test once. Results in §7.
 
 ```bash
 uv run rift-rumors claims sample                 # draw the eval set (done: 30 dev, 90 test)
@@ -77,7 +77,7 @@ Each row asks up to four questions. Korean rows print a literal English translat
 |---|---|---|
 | `baseline:every-mention` | Every mention is roster news, leaving, reported | What Lesson 02's coverage numbers implicitly assumed |
 | `baseline:keywords` | Transfer words (sign, join, 이적, 재계약, 오피셜...) | A cheap rule an LLM has to beat to be worth paying for |
-| `ollama:llama3.2:3b` | Local, free, ~10 s/row on an M2 | The "can I avoid the API?" row |
+| `ollama:llama3.2:3b` | Local, free, ~6 s/row on this laptop | The "can I avoid the API?" row |
 | `claude-haiku-5-5` | Cheapest Claude, built for bulk work | The likely production choice |
 | `claude-sonnet-5-5`, `claude-opus-5-5` | Stronger, pricier | Does paying more buy accuracy here? |
 
@@ -91,11 +91,58 @@ The scoreboard (`claims score`) reports, per language:
 
 ## 7. Results
 
-*Pending labels.* So far: both baselines have run on all 120 rows, the local model returned schema-valid JSON on 3 of 3 smoke-test rows, and the Claude runs are blocked on a rejected API key.
+All runs at effort `low`, prompt `e736f7ce`. Every Claude reply was schema-valid (120/120 per model). "Fully right" means all four answers match the label. Brackets are 95% Wilson intervals.
+
+### 7a. Dev: improving the prompt (30 rows)
+
+The first pass on dev turned up as many **label** problems as model problems. All three Claude models called rows 5 and 26 roster news, and under the written rules they were: an article about Zeus's departure dispute, and a Faker interview about his extension. Relabeling those two lifted every model's precision without changing a single model output (Haiku 85% → 95%). Disagreement review is how an eval finds its own mistakes.
+
+The one roster-news error all three models shared was a new-season interview with no move in the headline (row 1). The labels already said "no", but the prompt never stated that rule. Adding one sentence fixed it for Sonnet and Opus. Haiku still got it wrong, and changed its answers on two rows the rule doesn't touch: that's **run-to-run noise**, and it is why a one-row gain on 30 rows proves nothing.
+
+| Prompt | Haiku fully right | Sonnet | Opus |
+|---|---|---|---|
+| `d1f7f2b2` (first) | 24/30 | 27/30 | 27/30 |
+| `e736f7ce` (+ interview rule) | 23/30 | 29/30 | 28/30 |
+
+### 7b. Test: the reported numbers (90 rows, scored once)
+
+The test split was labeled after the prompt was frozen and scored once. Reviewing the disagreements afterwards found seven labels that contradicted the written rules: one slip (row 69, leaving labeled as staying), four official-vs-reported calls (`[단독]` scoops, "will play for", "X claims") and two offseason interviews/explainers labeled not roster news. Those were corrected, and **both versions are reported** below. The original labels are kept locally, and each corrected row is marked in `evals/labels/claims_eval.csv`. The prompt was **not** changed after test was scored.
+
+| System | Fully right (original labels) | Fully right (after review) | Leaving precision | Leaving recall | $ per 100 headlines |
+|---|---|---|---|---|---|
+| Every mention counts | 9% | 14% [9–23] | 46% [36–56] | 100% [91–100] | 0 |
+| Keyword rule | 42% | 44% [35–55] | 77% [63–87] | 83% [69–91] | 0 |
+| Llama 3.2 3B (local) | 68% | 68% [58–77] | 100% [88–100] | 71% [56–82] | 0 (~6 s/row) |
+| Haiku 5.5 | 81% | 87% [78–92] | 95% [84–99] | 95% [84–99] | 0.006 |
+| Sonnet 5.5 | 89% | 94% [88–98] | 98% [87–100] | 95% [84–99] | 0.095 |
+| Opus 5.5 | 90% | **97%** [91–99] | **100%** [91–100] | **98%** [87–100] | 0.20 |
+
+Leaving precision and recall are after review. By language (after review): Opus 44/45 Korean, 43/45 English; Haiku 41/45 Korean, 37/45 English. `claims score --split test` prints the full table.
+
+**What it means**
+
+- **Mentions → claims fixes Lesson 02's signal.** Treating every mention as a rumor makes more than half of the "leaving" signals false (46% precision). Reading the headline lifts that to 95–100% while still catching 95–98% of real departures.
+- **The local 3B model is cautious, not clever.** Every reply was valid JSON (the schema in Ollama's `format` guarantees that much), and when it says "leaving" it's right (29/29). But it misses 29% of real departures and gets certainty right only 67% of the time, for slower, free answers that lose to a Haiku run costing a few cents.
+- **The cheap rule isn't enough.** Keywords get 77% leaving precision and almost never get certainty right (26%): "will join" and "has joined" share words but not meaning.
+- **Haiku is the production choice.** It is within a few points of Opus on the leaving signal at about 1/35th of the price. Extracting all 786 of Lesson 02's linked player mentions costs about 5 cents with Haiku and about $1.60 with Opus.
+- **Korean was not the hard part.** Korean headlines mark their certainty explicitly (`[오피셜]`, `[단독]`, `유력`), so they were easier, not harder.
+
+**What the models still get wrong (test, after review)**
+
+- *Missing rules.* A 12-month suspension (row 117) counts as leaving under your judgment; every model said "not roster news", because the prompt never mentions suspensions. Fixing that is a new prompt version, to be checked on fresh rows, not on this test set.
+- *Certainty edges.* "Peanut leaving the pro scene in 2026" and "DRX chooses development centered on Rascal" split official/reported/speculative across models. These are hard for people too.
+- *Occasional slips.* Sonnet called a `[Official]` transfer "unclear" (row 50).
+
+**Caveats**
+
+- 90 rows give wide intervals: the three Claude models are not separable at 95% on most metrics.
+- One labeler (you). A second labeler on a subset would measure how much people disagree on these questions, which caps how well any model can score.
+- The labels were made with Claude's literal translations on screen (§5).
+- The review step looked at model outputs. That's normal adjudication, but it can only move labels toward the models, so the "after review" numbers are an upper bound and the original ones a lower bound.
 
 ## 8. Exercises (after results)
 
 1. **Error analysis.** For the best Claude model, list every dev row it got wrong. Is each error the model's fault, the prompt's (a rule it never stated), or the label's?
-2. **One prompt change.** Fix the most common prompt-caused error, re-run on **dev**, and compare. Only then run **test** once.
+2. **One prompt change.** *(Done in §7a: the new-season interview rule.)* Next candidate: a rule for suspensions (row 117). Make it, re-run **dev**, then check it on rows that aren't in this test set.
 3. **Effort.** Run Haiku at `--effort medium`. Does more thinking buy accuracy on a task this small? What does it cost?
 4. **Reason first.** Add a short `reason` field before the answer fields for the 3B model. Does writing a reason first help a model with no built-in thinking?
