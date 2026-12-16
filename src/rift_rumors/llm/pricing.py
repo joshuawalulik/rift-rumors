@@ -34,7 +34,7 @@ class ModelPricing:
 
 PRICES: dict[str, ModelPricing] = {
     "claude-opus-5-5": ModelPricing(Price(input=4.00, output=20.00, cache_read=0.20)),
-    "claude-sonnet-5-5": ModelPricing(Price(input=2.00, output=10.00, cache_read=0.20)),
+    "claude-sonnet-5-5": ModelPricing(Price(input=2.00, output=10.00, cache_read=0.10)),
     "claude-haiku-5-5": ModelPricing(
         # cache_read assumed at the usual 0.1x of input; not separately published.
         standard=Price(input=0.10, output=0.50, cache_read=0.01),

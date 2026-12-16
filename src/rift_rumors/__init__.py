@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from pathlib import Path
 
 
 def main() -> None:
@@ -44,11 +45,25 @@ def main() -> None:
     ko = rsub.add_parser("ko-handles", help="draft/check the Hangul handle map")
     ko.add_argument("--model", default="claude-opus-5-5")
     ko.add_argument("--check", action="store_true", help="only report support, no LLM call")
+    ko.add_argument(
+        "--review", action="store_true", help="fill in `verified` one row at a time (no LLM call)"
+    )
     rsub.add_parser("link", help="match headlines to players and teams")
     rsub.add_parser("stats", help="items per offseason and top outlets")
     cov = rsub.add_parser("coverage", help="do rumors before today's date cover the moves?")
     cov.add_argument(
         "--source", action="append", help="gnews | gnews_ko | leaguepedia | manual (repeatable)"
+    )
+    samp = rsub.add_parser("sample", help="export linked mentions to label by hand")
+    samp.add_argument("--out", type=Path, help="default: data/labels/mention_precision.csv")
+    samp.add_argument("--per-kind", type=int, default=10)
+    samp.add_argument("--seed", type=int, help="default: mention_labels.SEED")
+    lab = rsub.add_parser("label", help="label a sample one row at a time (saves as you go)")
+    lab.add_argument("path", type=Path, nargs="?", help="default: the sample's --out")
+    lab.add_argument("--row", type=int, help="start at this row, relabeling from there")
+    score = rsub.add_parser("score", help="precision per match kind from a labeled sample")
+    score.add_argument(
+        "path", type=Path, nargs="?", help="default: the local file, else the public copy"
     )
     add = rsub.add_parser("add", help="record a rumor you saw yourself")
     add.add_argument("--title", required=True, help="the claim, in one line")
@@ -57,8 +72,14 @@ def main() -> None:
     add.add_argument("--published", help="UTC ISO time it was posted (default: now)")
     add.add_argument("--note")
 
+    from rift_rumors.claims import cli as claims_cli
+
+    claims_cli.add_parser(sub)
+
     args = parser.parse_args()
-    if args.command == "rumors":
+    if args.command == "claims":
+        claims_cli.handle(args)
+    elif args.command == "rumors":
         _rumors(args)
     elif args.command in ("backtest", "freeze"):
         import sqlite3
@@ -176,6 +197,30 @@ def _rumors(args) -> None:
         print(f"Recorded {item}")
     elif args.action == "ko-handles":
         _ko_handles(args, rumors, gt)
+    elif args.action == "sample":
+        from rift_rumors.evals import mention_labels as ml
+
+        out = args.out or config.MENTION_LABELS_CSV
+        seed = ml.SEED if args.seed is None else args.seed
+        rows = ml.sample(rumors, gt, per_kind=args.per_kind, seed=seed)
+        ml.write_sample(out, rows)
+        print(f"Wrote {len(rows)} mentions (seed {seed}, years {ml.YEARS}) to {out}")
+        print(f"Fill in {ml.LABEL} with y / n / ?, then: rift-rumors rumors score")
+    elif args.action == "label":
+        from rift_rumors.evals import mention_labels as ml
+
+        path = args.path or config.MENTION_LABELS_CSV
+        try:
+            ml.label(path, start_row=args.row)
+        except (KeyboardInterrupt, EOFError):
+            print("\nStopped. Everything answered so far is saved.")
+        if path == config.MENTION_LABELS_CSV:
+            n = ml.export_public(path, config.MENTION_LABELS_PUBLIC)
+            print(f"Public copy (no headlines, {n} rows): {config.MENTION_LABELS_PUBLIC}")
+        _print_label_score(path)
+    elif args.action == "score":
+        local = config.MENTION_LABELS_CSV
+        _print_label_score(args.path or (local if local.exists() else config.MENTION_LABELS_PUBLIC))
     if args.action in ("backfill", "collect", "add", "link", "leaguepedia", "ko-handles"):
         from rift_rumors.rumors import ko_handles
 
@@ -209,6 +254,26 @@ def _rumors(args) -> None:
             )
 
 
+def _print_label_score(path) -> None:
+    from rift_rumors.evals import mention_labels as ml
+
+    print(f"{path}\n")
+    print("precision = the name refers to this player; roster = of those, share about a move\n")
+    print(
+        f"{'match_kind':<20}{'yes':>4}{'no':>4}{'?':>4}{'blank':>6}{'precision':>11}"
+        f"{'95% CI':>11}{'roster':>8}"
+    )
+    for kind, r in sorted(ml.score(path).items()):
+        p = "-" if r["precision"] is None else f"{r['precision']:.0%}"
+        rs = "-" if r["roster_share"] is None else f"{r['roster_share']:.0%}"
+        lo, hi = r["ci95"]
+        ci = f"{lo:.0%}–{hi:.0%}"
+        print(
+            f"{kind:<20}{r['yes']:>4}{r['no']:>4}{r['unsure']:>4}{r['blank']:>6}{p:>11}"
+            f"{ci:>11}{rs:>8}"
+        )
+
+
 def _ko_handles(args, rumors, gt) -> None:
     from rift_rumors import config
     from rift_rumors.llm.client import complete
@@ -216,7 +281,12 @@ def _ko_handles(args, rumors, gt) -> None:
     from rift_rumors.rumors import ko_handles as ko
 
     path = config.KO_HANDLES_CSV
-    if not args.check:
+    if args.review:
+        try:
+            ko.review(path, rumors, gt)
+        except (KeyboardInterrupt, EOFError):
+            print("\nStopped. Every answer so far is saved.")
+    elif not args.check:
         candidates = ko.harvest(rumors)
         pop = ko.population(gt)
         print(f"{len(candidates)} quoted Hangul words, {len(pop)} handles; asking {args.model}...")

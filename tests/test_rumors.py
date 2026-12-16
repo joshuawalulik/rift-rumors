@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from rift_rumors.data import db
-from rift_rumors.rumors import collect, gnews, link, store
+from rift_rumors.rumors import collect, gnews, ko_handles, link, store
 from rift_rumors.rumors.fetch import CachedFetcher
 from rift_rumors.rumors.plan import display_names, offseason_windows, plan_searches
 
@@ -59,6 +59,45 @@ def test_offseason_year():
     assert link.offseason_year("2025-11-16T00:00:00+00:00") == 2025
     assert link.offseason_year("2026-01-20T00:00:00+00:00") == 2025
     assert link.offseason_year("2026-09-02T00:00:00+00:00") == 2026
+    assert link.offseason_year("2026-04-28T00:00:00+00:00") is None  # mid-season
+
+
+def test_name_inside_a_team_name_is_not_a_player_mention(tmp_path, gt):
+    # Exercise 1 found the handle "Life" matching inside "Hanwha Life Esports".
+    gt.execute("INSERT INTO players (player, handle) VALUES ('Life', 'Life')")
+    gt.execute(
+        "INSERT INTO offseason_outcomes (year, league, player, role, team_before, season_end,"
+        " cutoff, outcome, outcome_feb1) VALUES (2026, 'LCK', 'Life', 'Support',"
+        " 'Hanwha Life Esports', '2026-09-13', '2027-01-17', 'pending', 'pending')"
+    )
+    gt.commit()
+    rumors = store.connect(tmp_path / "r.db")
+    for title in ("Kanavi joins Hanwha Life Esports", "Life re-signs with Hanwha Life Esports"):
+        store.upsert_items(
+            rumors,
+            [gnews.NewsItem(gnews.item_id("O", title), "O", title, None,
+                            "2026-11-01T00:00:00+00:00")],  # fmt: skip
+            source="gnews", query="q", fetched_at="T",
+        )  # fmt: skip
+    stats = link.link(rumors, gt)
+    life = rumors.execute(
+        "SELECT i.title FROM rumor_mentions m JOIN rumor_items i ON i.id = m.item_id"
+        " WHERE m.player = 'Life'"
+    ).fetchall()
+    assert [r[0] for r in life] == ["Life re-signs with Hanwha Life Esports"]
+    assert stats["inside_team_name_skipped"] == 1
+
+
+def test_midseason_items_are_not_linked(tmp_path, gt):
+    rumors = store.connect(tmp_path / "r.db")
+    title = "Zyrex benched by Team Aurora"
+    store.upsert_items(
+        rumors,
+        [gnews.NewsItem(gnews.item_id("O", title), "O", title, None, "2026-04-28T00:00:00+00:00")],
+        source="gnews", query="q", fetched_at="T",
+    )  # fmt: skip
+    assert link.link(rumors, gt)["items_outside_offseason"] == 1
+    assert rumors.execute("SELECT COUNT(*) FROM rumor_mentions").fetchone()[0] == 0
 
 
 # --- append-only store --------------------------------------------------------
@@ -377,3 +416,37 @@ def test_hangul_handles_link_as_player_ko(tmp_path, gt):
         "SELECT player, team FROM rumor_mentions WHERE match_kind='player_ko'"
     ).fetchone()
     assert tuple(row) == ("Zyrex", "Team Aurora")
+
+
+def test_romanize_is_a_sound_guide():
+    assert ko_handles.romanize("제우스") == "je-u-seu"
+    assert ko_handles.romanize("덕담") == "deok-dam"
+    assert ko_handles.romanize("쿼드") == "kwo-deu"
+    assert ko_handles.romanize("T1이") == "T-1-i"
+
+
+def test_review_asks_only_unreviewed_rows_and_saves_each(tmp_path, gt):
+    path = tmp_path / "ko.csv"
+    ko_handles.merge_and_write(
+        path,
+        [{"hangul": "자이렉스", "player": "Zyrex", "handle": "Zyrex"},
+         {"hangul": "클리어", "player": "Clear (Song)", "handle": "Clear"}],
+        "model",
+    )  # fmt: skip
+    rows = ko_handles.load(path)
+    rows[1]["verified"] = "no"  # already reviewed: must not be asked or changed
+    ko_handles._write(path, rows)
+    reviewed = {r["hangul"]: r["verified"] for r in rows}
+    rumors = store.connect(tmp_path / "r.db")
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        return "maybe" if len(asked) == 1 else "y"
+
+    assert ko_handles.review(path, rumors, gt, ask=ask) == 1
+    after = {r["hangul"]: r["verified"] for r in ko_handles.load(path)}
+    unreviewed = next(h for h, v in reviewed.items() if not v)
+    already = next(h for h, v in reviewed.items() if v)
+    assert after == {unreviewed: "yes", already: "no"}
+    assert len(asked) == 2 and all(already not in a for a in asked)

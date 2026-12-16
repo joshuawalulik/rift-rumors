@@ -1,0 +1,121 @@
+row,split,lang,match_kind,handle,team,matched,about_player,roster_news,direction,certainty,notes,year,published,outlet,item_id
+1,dev,ko,player_ko,Deft,Dplus Kia,데프트,y,n,,,2024 and about dplus kia 2023 off season.,2023,2024-01-11,데일리e스포츠,8fe131f28fc9f645
+2,dev,en,player_common_word,Faker,T1,Faker,y,n,,,,2023,2023-09-11,Inven Global,03cd735657ec2f65
+3,dev,en,player_common_word,Faker,T1,Faker,y,n,,,,2024,2025-01-07,Esports.gg,6869d91396fc9bf4
+4,dev,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,Inven,50aa42a917236543
+5,dev,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-22,FT스포츠,2d5376c2620f7772
+6,dev,en,player_common_word,Zeus,Hanwha Life Esports,Zeus,y,y,staying,official,,2025,2025-11-28,Yahoo Sports,5d13c637aba8d24d
+7,dev,ko,player_ko,Faker,T1,페이커,y,n,,,,2025,2025-10-14,오늘경제,66e393cac38b648a
+8,dev,ko,player_ko,Bdd,KT Rolster,비디디,y,n,,,,2025,2025-12-22,파이낸셜신문,3a3ab05c76593c89
+9,dev,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,y,leaving,speculative,,2025,2025-11-17,이포커스,4dd73f3c68a8fa53
+10,dev,en,player,Gumayusi,T1,Gumayusi,y,y,leaving,official,,2025,2025-11-17,EGamersWorld,2916127f5de877fc
+11,dev,en,player_common_word,Zeus,Hanwha Life Esports,Zeus,y,n,,,,2025,2025-10-12,Sheep Esports,383122d0ee106af1
+12,dev,en,player,Loki,Cloud9,Loki,y,y,leaving,official,,2025,2025-11-14,Sheep Esports,48350fc4258b1662
+13,dev,ko,player_ko,Peyz,Gen.G,페이즈,y,y,staying,official,,2023,2023-11-21,Inven,d5cdc5a5a7201ce3
+14,dev,en,player,Loki,Cloud9,Loki,y,y,leaving,reported,,2025,2025-11-04,Sheep Esports,9419c5f1b1055cc7
+15,dev,en,player_common_word,Faker,T1,Faker,y,n,,,,2025,2025-11-10,KED Global,acd232e509540cd2
+16,dev,ko,player_ko,GIDEON,Nongshim RedForce,기드온,y,y,leaving,official,,2025,2025-11-23,스포탈코리아,eae956e25c64a947
+17,dev,en,player_common_word,Impact,Team Liquid,Impact,y,y,leaving,official,,2025,2025-09-22,Sheep Esports,caa929086852cb58
+18,dev,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,www.xportsnews.com,2970ecff58cd6fb7
+19,dev,en,player,Lehends,KT Rolster,Lehends,y,y,leaving,official,,2023,2023-11-30,ONE Esports,5b2573ea83eafab7
+20,dev,ko,player_ko,Peanut,Hanwha Life Esports,피넛,y,n,,,,2024,2024-10-03,지디넷코리아,0fd9aa8999f0197f
+21,dev,ko,player_ko,ShowMaker,Dplus Kia,쇼메이커,y,y,staying,official,,2023,2023-11-24,한국경제,d2899a383abf4c28
+22,dev,ko,player_ko,Faker,T1,페이커,y,n,,,,2023,2023-12-05,게임메카,65cc3fa3236e7421
+23,dev,ko,player_ko,Delight,Gen.G,딜라이트,y,y,leaving,official,,2023,2024-01-19,엑스포츠뉴스,dc5e9c7d54a0ea91
+24,dev,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,y,leaving,speculative,,2025,2025-11-17,www.xportsnews.com,5443cb3070126ead
+25,dev,ko,player_ko,Zeus,T1,제우스,y,y,leaving,speculative,,2024,2024-11-20,한국경제,a00a1d4adcaca029
+26,dev,en,player_common_word,Faker,T1,Faker,y,y,staying,official,,2025,2025-12-18,Korea JoongAng Daily,a1b3d435c5841ac2
+27,dev,en,player,Juhan,DRX,Juhan,y,y,staying,official,,2023,2023-11-23,Inven Global,49cb73d40a5477a8
+28,dev,en,player_common_word,Morgan,OKSavingsBank BRION,Morgan,y,y,leaving,reported,,2025,2025-12-01,Sheep Esports,e95ec1814d27b20d
+29,dev,en,player_common_word,Faker,T1,Faker,y,n,,,,2024,2025-01-22,Sheep Esports,2c59987119d357ad
+30,dev,en,player,Dhokla,NRG,Dhokla,y,y,leaving,speculative,,2024,2024-11-13,Sheep Esports,2382dbc075a2b221
+31,test,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,디지털데일리,8aca04890e076ff6
+32,test,en,player,CoreJJ,Team Liquid,CoreJJ,y,y,leaving,speculative,,2023,2023-11-21,Dexerto,a33dc813e6395630
+33,test,en,player_common_word,Canyon,Gen.G,Canyon,y,y,staying,official,,2025,2025-11-18,Inven Global,c4d3d8f3ab118be6
+34,test,en,player_common_word,Deft,Dplus Kia,Deft,y,y,leaving,official,,2023,2023-11-30,Inven Global,72e2e4b8c7e792a8
+35,test,en,player,Zven,Cloud9,Zven,y,y,leaving,official,,2023,2023-11-02,ESTNN,fd4c7690556c7dc3
+36,test,ko,player_ko,Doran,Hanwha Life Esports,도란,y,y,leaving,official,,2024,2024-11-20,데일리안,47072ac1e9cb7019
+37,test,en,player,Vetheo,Team Vitality,Vetheo,y,y,leaving,reported,,2024,2024-10-31,Sheep Esports,d51e1b0f3d5890c7
+38,test,en,player_common_word,Vulcan,FlyQuest,Vulcan,y,y,leaving,reported,,2023,2023-11-03,Dexerto,0c5815f5839c6c65
+39,test,ko,player_ko,Doran,Gen.G,도란,y,y,leaving,official,,2023,2023-11-24,Daum,8208b620a02f59a2
+40,test,en,player_common_word,Faker,T1,Faker,y,n,,,,2023,2023-11-19,Dexerto,7f679d5a88d80820
+41,test,ko,player_ko,Sponge,DRX,스펀지,y,y,leaving,official,,2025,2025-11-19,국민일보,d4707f3dafba6a42
+42,test,ko,player_ko,Duro,Gen.G,듀로,y,y,staying,official,,2025,2025-11-12,국민일보,ebabb0607bf49b4a
+43,test,en,player_common_word,Zeus,T1,Zeus,y,y,leaving,reported,,2024,2024-11-19,Dexerto,da3ac8339ef0f0c0
+44,test,en,player,Gumayusi,T1,Gumayusi,y,y,leaving,official,,2025,2025-11-17,GameDaily,532d50046311df8d
+45,test,en,player_common_word,Peanut,Hanwha Life Esports,Peanut,y,y,leaving,official,,2025,2025-09-20,Esports Insider,a23699ed0a13aa3e
+46,test,ko,player_ko,Duro,Gen.G,듀로,y,n,,,,2025,2025-10-01,한국경제,e447ccc09d49e150
+47,test,en,player,Zeka,Hanwha Life Esports,Zeka,y,y,staying,official,,2025,2025-11-23,GameDaily,3bb38ab066649b59
+48,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2024,2024-10-28,서울경제,a8ed54eb6dbcf564
+49,test,en,player,BrokenBlade,G2 Esports,BrokenBlade,y,n,,,,2025,2025-09-10,Sheep Esports,0cf48b43c3aa0104
+50,test,ko,player_ko,Doran,Hanwha Life Esports,도란,y,y,leaving,official,,2024,2024-11-20,아주경제,3ba63ab3ff130dd3
+51,test,ko,player_ko,Berserker,Cloud9,버서커,y,n,,,,2024,2025-01-15,게임뷰,f5155d104d3a98d7
+52,test,en,player,Labrov,Team BDS,Labrov,y,y,leaving,reported,,2024,2024-10-16,Sheep Esports,5e03ee7751d830d1
+53,test,ko,player_ko,Chovy,Gen.G,쵸비,y,y,staying,official,,2024,2024-11-21,데일리e스포츠,6de022a3fef1bce2
+54,test,en,player,Caps,G2 Esports,Caps,y,n,,,,2023,2023-09-11,EarlyGame,6c5f32ba7cf2838c
+55,test,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,n,,,,2023,2023-12-23,모바일한경,a0fa9e66d2fa71c0
+56,test,en,player,Keria,T1,Keria,y,n,,,,2025,2025-11-19,Inven Global,31a127f899aacda6
+57,test,en,player_common_word,Zeus,T1,Zeus,y,y,leaving,official,,2024,2024-11-19,ONE Esports,c00f0d06ddbb45a0
+58,test,ko,player_ko,Delight,Gen.G,딜라이트,y,y,leaving,official,,2023,2023-11-23,경향게임스,362e72e85ccca014
+59,test,ko,player_ko,Chovy,Gen.G,쵸비,y,y,staying,official,,2024,2024-11-21,네이트,20ceed9cef4c16db
+60,test,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,y,staying,official,,2023,2023-11-17,네이트,48b514a04f7da26a
+61,test,en,player_common_word,Faker,T1,Faker,y,n,,,,2025,2026-01-09,Esports Insider,d013513fdcabfa51
+62,test,en,player,Jojopyun,Cloud9,Jojopyun,y,y,leaving,reported,"fired past tense; adjudicated after test scoring, was y/leaving/official",2024,2024-09-11,Dot Esports,1b5495d522ab3b25
+63,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2024,2024-10-14,FT스포츠,e250094008f4c77c
+64,test,ko,player_ko,Doran,Hanwha Life Esports,도란,y,y,leaving,official,,2024,2024-11-19,www.xportsnews.com,e5e6a2a362a56459
+65,test,en,player_common_word,Comp,KOI (Spanish Team),Competitive,n,n,,,,2023,2023-12-04,Market.us Scoop,58b8dd5b3763b2b2
+66,test,en,player_common_word,Faker,T1,Faker,y,n,,,,2024,2024-09-15,Esports.gg,d73be732d8664fda
+67,test,ko,player_ko,Canna,Dplus Kia,칸나,y,y,leaving,official,"the machine translation, liyral doesnt even have canna in it",2023,2023-11-21,스포르티보 미디어,65af26786d69bd9a
+68,test,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,디지털투데이,ba0c80ada6463d36
+69,test,en,player,eXyu,Disguised,eXyu,y,y,leaving,reported,"adjudicated after test scoring, was y/staying/reported",2025,2025-11-30,Sheep Esports,97a6323bfde34ecc
+70,test,en,player,kyeahoo,DRX,Kyeahoo,y,y,leaving,reported,,2025,2025-11-10,Sheep Esports,b7ea5152733edd42
+71,test,ko,player_ko,Kingen,Dplus Kia,킹겐,y,y,leaving,official,after the fact interview,2024,2025-01-05,www.xportsnews.com,1844f260cfa7cf09
+72,test,en,player,Doran,Hanwha Life Esports,Doran,y,y,leaving,reported,"adjudicated after test scoring, was y/leaving/official",2024,2024-11-19,Sheep Esports,ea3a9467b77cdc50
+73,test,en,player_common_word,Impact,Team Liquid,Impact,n,n,,,,2025,2025-11-24,Esports.net,9847a0f7b950f027
+74,test,ko,player_ko,Jiwoo,Nongshim RedForce,지우,y,y,leaving,official,,2025,2025-11-19,데일리e스포츠,25ea89f9f02b239e
+75,test,ko,player_ko,Gumayusi,T1,구마유시,y,y,leaving,reported,"adjudicated after test scoring, was y/leaving/official",2025,2025-11-18,스포츠서울,8d7508fe442b1216
+76,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2024,2024-11-01,뉴시스,854fe113a48c825c
+77,test,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,n,,,,2024,2024-09-08,Inven,366bc98247fe2bf3
+78,test,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,동아일보,7762a8c4e66ac493
+79,test,ko,player_ko,VicLa,BNK FEARX,빅라,y,n,,,,2025,2025-09-05,데일리e스포츠,94b92e61f65cb07f
+80,test,en,player_common_word,Quid,100 Thieves,Quid,y,y,unclear,speculative,"adjudicated after test scoring, was n/-/-",2025,2025-10-25,Sheep Esports,a16916b9fa3f098e
+81,test,en,player,Caliste,Karmine Corp,Caliste,y,n,,,,2025,2026-01-25,Sheep Esports,4f05ce64e46b2a5e
+82,test,en,player_common_word,Zeus,T1,Zeus,y,y,leaving,official,,2024,2024-11-20,Distractify,1476107e073acf2c
+83,test,ko,player_ko,Deft,Dplus Kia,데프트,y,n,,,,2023,2023-10-23,네이트,15fe4b10befc5cb7
+84,test,en,player,Jojopyun,Cloud9,Jojopyun,y,y,unclear,speculative,"adjudicated after test scoring, was n/-/-",2024,2024-09-12,Dot Esports,c0a7c268e6110f91
+85,test,ko,player_ko,Doran,Gen.G,도란,y,n,,,,2023,2023-10-21,경향게임스,0da895126c103f6c
+86,test,ko,player_ko,Peyz,Gen.G,페이즈,y,y,staying,official,,2023,2023-11-21,데일리e스포츠,693734b3c98857df
+87,test,ko,player_ko,Jiwoo,Nongshim RedForce,지우,y,y,leaving,official,post transfer interview,2025,2025-12-26,데일리e스포츠,be51d8e8556af9ed
+88,test,en,player_common_word,Peanut,Hanwha Life Esports,Peanut,y,n,,,,2024,2024-10-01,Sheep Esports,b72e35b0ace825ad
+89,test,en,player,Keria,T1,Keria,y,y,staying,official,,2025,2026-01-13,Sheep Esports,73ba99ab99b2f1e2
+90,test,en,player_common_word,Peanut,Hanwha Life Esports,Peanut,y,y,leaving,official,going to military service is tantamount to leaving,2025,2025-09-20,Sheep Esports,c3d98c1ca0124b40
+91,test,en,player,Isles,Dignitas,Isles,y,y,leaving,reported,,2025,2025-11-16,Sheep Esports,3862ce33e3ec5128
+92,test,ko,player_ko,Viper,Hanwha Life Esports,바이퍼,y,n,,,,2023,2023-12-17,디지털데일리,06f4d12f922ccbe8
+93,test,en,player_common_word,Peanut,Hanwha Life Esports,Peanut,y,n,,,,2025,2025-12-24,Sheep Esports,78b056b9809d308e
+94,test,ko,player_ko,Oner,T1,오너,y,y,staying,official,,2025,2025-12-25,한국경제,df3f4b1846480c1b
+95,test,en,player,Jojopyun,Evil Geniuses.NA,Jojopyun,y,y,leaving,official,post transfer interview,2023,2024-01-21,Sheep Esports,24111adc676e5ca5
+96,test,ko,player_ko,Morgan,OKSavingsBank BRION,모건,y,n,,,,2023,2023-12-18,엑스포츠뉴스,1635f4890f111b9a
+97,test,ko,player_ko,BeryL,Dplus Kia,베릴,y,n,,,,2025,2025-12-03,국민일보,ee316043ea26b544
+98,test,en,player,Crownie,Team BDS,Crownie,y,y,leaving,reported,,2023,2023-11-02,Sheep Esports,5ad5a61c9b84e29d
+99,test,en,player_common_word,Sponge,DRX,Sponge,y,y,staying,official,,2024,2024-11-19,Sheep Esports,85fe1197b4377b4e
+100,test,en,player_common_word,Peter,KT Rolster,Peter,y,y,leaving,official,,2025,2025-11-20,Sheep Esports,592e90bdf30f1e60
+101,test,ko,player_ko,Zeus,Hanwha Life Esports,제우스,y,n,,,,2025,2025-12-27,한국경제,4cafc9841ccfca0e
+102,test,ko,player_ko,Rascal,DRX,라스칼,y,y,staying,official,,2023,2023-11-23,한국경제,6a2f4b3a378c8e45
+103,test,ko,player_ko,Bdd,KT Rolster,비디디,y,y,staying,official,,2024,2024-10-22,데일리스포츠한국,d68d0c4dbfe71131
+104,test,ko,player_ko,Zeus,T1,제우스,y,y,leaving,official,,2024,2024-11-20,이투데이,6593f90c6dd75631
+105,test,en,player_common_word,Zeus,T1,Zeus,y,n,,,,2024,2024-11-01,ONE Esports,f403ef00695ee507
+106,test,en,player,ShowMaker,Dplus Kia,ShowMaker,y,y,staying,official,,2023,2023-11-23,Inven Global,bdfd7a2d8462b1ee
+107,test,en,player,Poby,Fnatic,Poby,y,n,,,,2025,2026-01-19,Esports.gg,4032fda7b149f72d
+108,test,ko,player_ko,Gumayusi,T1,구마유시,y,y,leaving,official,,2025,2025-11-18,OSEN,f3eb6a03d29e2e30
+109,test,ko,player_ko,Zeus,Hanwha Life Esports,제우스,y,y,staying,official,,2025,2025-11-20,네이트,eb9a2e28b6e83c80
+110,test,en,player,Yike,Karmine Corp,Yike,y,y,staying,reported,,2025,2025-10-22,Sheep Esports,0b18bce53aa88d09
+111,test,ko,player_ko,Zeus,T1,제우스,y,y,leaving,reported,"adjudicated after test scoring, was y/leaving/official",2024,2024-11-20,스포츠서울,114f9b51ef8f5ecc
+112,test,en,player,Peyz,Gen.G,Peyz,y,n,,,,2023,2023-12-13,Inven Global,449a992346d24577
+113,test,en,player,Gumayusi,T1,Gumayusi,y,n,,,,2023,2023-09-15,Dexerto,5fa6556f39e23e2f
+114,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2025,2026-01-26,게임뷰,583619d7b968de58
+115,test,ko,player_ko,Doran,Hanwha Life Esports,도란,y,y,leaving,official,,2024,2024-11-20,연합뉴스,5f6558dea85cba88
+116,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2024,2025-01-05,게임뷰,3db9401e177913ba
+117,test,ko,player_ko,Clid,Hanwha Life Esports,클리드,y,y,leaving,official,suspended is tantamount to leaving,2023,2023-09-04,게임플,f94d9ba2065321f4
+118,test,en,player_common_word,Zeus,T1,Zeus,y,y,leaving,official,post transfer headline,2024,2024-11-19,Dexerto,66ea27441546b45f
+119,test,ko,player_ko,Faker,T1,페이커,y,n,,,,2023,2023-09-12,Inven,6d3cf04ad56f6c4d
+120,test,en,player_common_word,Upset,Team Vitality,Upset,y,y,leaving,reported,,2023,2023-11-09,Dexerto,51e84bb5f1b38dd0
